@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS2 Map Studio Lite // Source 2 Hammer Web CAD</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1117'/%3E%3Cpath d='M6 22L16 6l10 16H6z' fill='none' stroke='%23f59e0b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='17' r='2.5' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/studio.css">
+</head>
+<body>
+  <div id="studio-root" class="studio-shell">
+    <!-- TOP HEADER TOOLBAR -->
+    <header class="top-toolbar" role="banner">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 3 21 8 21 16 12 21 3 16 3 8 12 3" stroke="#f59e0b"></polygon>
+            <polyline points="3 8 12 13 21 8" stroke="#38bdf8"></polyline>
+            <line x1="12" y1="13" x2="12" y2="21" stroke="#38bdf8"></line>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span class="brand-main">CS2 MAP STUDIO</span>
+          <span class="brand-tag">LITE</span>
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- File & Project Group -->
+      <div class="toolbar-group">
+        <label class="inline-field" for="input-map-name" title="Map file basename (e.g. de_neon_lite)">
+          <span class="field-prefix">MAP</span>
+          <input type="text" id="input-map-name" value="de_neon_lite" spellcheck="false" autocomplete="off" placeholder="de_mapname">
+        </label>
+        <button type="button" id="btn-new" class="tb-btn" title="New blank map">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h7l3 3v9H3V2z"/><path d="M10 2v3h3"/></svg>
+          <span>New</span>
+        </button>
+        <button type="button" id="btn-templates" class="tb-btn" title="Load playable CS2 map template">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>
+          <span>Templates</span>
+        </button>
+        <button type="button" id="btn-import" class="tb-btn" title="Import .cs2map.json or Hammer .vmf">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 10V2m0 8L5 7m3 3l3-3"/><path d="M2 11v3h12v-3"/></svg>
+          <span>Import</span>
+        </button>
+        <button type="button" id="btn-save-json" class="tb-btn" title="Save project .cs2map.json">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h8l2 2v10H3V2z"/><rect x="5" y="2" width="5" height="4"/><rect x="5" y="9" width="6" height="5"/></svg>
+          <span>Save</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Edit & CSG Operations -->
+      <div class="toolbar-group">
+        <button type="button" id="btn-undo" class="tb-btn tb-icon-only" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4L2 7l3 3"/><path d="M2 7h7a4 4 0 1 1 0 8H7"/></svg>
+        </button>
+        <button type="button" id="btn-redo" class="tb-btn tb-icon-only" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 4l3 3-3 3"/><path d="M14 7H7a4 4 0 1 0 0 8h2"/></svg>
+        </button>
+        <button type="button" id="btn-hollow" class="tb-btn" title="Make Hollow Room from selected box (H)">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12"/><rect x="5" y="5" width="6" height="6" stroke-dasharray="2 1.5"/></svg>
+          <span>Hollow</span>
+        </button>
+        <button type="button" id="btn-csg-carve" class="tb-btn" title="CSG Carve overlapping solid boxes using selected cutter">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="8" height="8"/><rect x="6" y="2" width="8" height="8" stroke="#f59e0b"/></svg>
+          <span>Carve</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Viewport & Snap Selectors -->
+      <div class="toolbar-group">
+        <label class="tb-select-wrap" for="select-grid-size" title="Hammer Grid Snap ([ / ] keys)">
+          <span class="tb-select-label">Grid</span>
+          <select id="select-grid-size" class="tb-select">
+            <option value="1">1 hu</option>
+            <option value="2">2 hu</option>
+            <option value="4">4 hu</option>
+            <option value="8">8 hu</option>
+            <option value="16" selected>16 hu</option>
+            <option value="32">32 hu</option>
+            <option value="64">64 hu</option>
+            <option value="128">128 hu</option>
+          </select>
+        </label>
+
+        <label class="tb-select-wrap" for="select-view-layout" title="Viewport Layout (1-4 keys)">
+          <span class="tb-select-label">Layout</span>
+          <select id="select-view-layout" class="tb-select">
+            <option value="quad" selected>2x2 Quad</option>
+            <option value="3d">3D Only</option>
+            <option value="top">Top (X/Y)</option>
+            <option value="front">Front (X/Z)</option>
+            <option value="side">Side (Y/Z)</option>
+          </select>
+        </label>
+
+        <label class="tb-select-wrap" for="select-shading-mode" title="3D Viewport Shading Mode">
+          <span class="tb-select-label">Shade</span>
+          <select id="select-shading-mode" class="tb-select">
+            <option value="lit" selected>Lit Sun</option>
+            <option value="unlit">Unlit Tex</option>
+            <option value="wireframe">Wireframe</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <!-- CS2 Build & Export Pipeline -->
+      <div class="toolbar-group toolbar-actions-right">
+        <button type="button" id="btn-validate" class="tb-btn tb-btn-cyan" title="Run CS2 Map Linter & Spawn/Objective Validator (F5)">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+          <span>Validate</span>
+        </button>
+        <button type="button" id="btn-radar" class="tb-btn" title="Generate Tactical CS2 Radar .png + overview .txt">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/><line x1="8" y1="8" x2="12.5" y2="4.5"/></svg>
+          <span>Radar</span>
+        </button>
+        <button type="button" id="btn-export" class="tb-btn" title="Export .vmap, .vmf, .obj, .gltf, .cfg, or Full CS2 Addon .zip">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0-8L5 5m3-3l3 3"/><path d="M2 11v3h12v-3"/></svg>
+          <span>Export</span>
+        </button>
+        <button type="button" id="btn-compile" class="tb-btn tb-btn-amber" title="Compile with CS2 resourcecompiler.exe (F9)">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><polygon points="4,2.5 13.5,8 4,13.5"/></svg>
+          <span>Compile CS2</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN STUDIO WORKBENCH -->
+    <div class="workbench">
+      <!-- LEFT VERTICAL TOOL RAIL -->
+      <aside class="tool-rail" aria-label="Hammer Creation & Transform Tools">
+        <div class="rail-section-label">TOOLS</div>
+        <button type="button" class="rail-btn active" data-tool="select" title="Select / Transform Tool (V or S)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3l11 7-5 1.5L8.5 17 5 3z"/></svg>
+          <span class="rail-key">V</span>
+        </button>
+        <button type="button" class="rail-btn" data-tool="block" title="Block / Box Brush Tool (B)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="13" height="13" rx="1"/></svg>
+          <span class="rail-key">B</span>
+        </button>
+        <button type="button" class="rail-btn" data-tool="wedge" title="Wedge / Ramp Brush Tool (W)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="3,16 17,16 17,5"/></svg>
+          <span class="rail-key">W</span>
+        </button>
+        <button type="button" class="rail-btn" data-tool="stairs" title="Parametric Stairs Brush Tool">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 16h14V4h-3.5v3H10v3H6.5v3H3v3z"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="arch" title="Parametric Arch / Curved Wall Tool">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 16V10a7 7 0 0 1 14 0v6h-4v-6a3 3 0 0 0-6 0v6H3z"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="cylinder" title="Cylinder / Pillar Brush Tool">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="10" cy="5.5" rx="6" ry="2.5"/><path d="M4 5.5v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-9"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tool="entity" title="Place Point / Brush Entity Tool (E)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="7" r="3"/><path d="M5 17c0-2.8 2.2-5 5-5s5 2.2 5 5"/></svg>
+          <span class="rail-key">E</span>
+        </button>
+        <button type="button" class="rail-btn" data-tool="clip" title="2-Point Plane Clip / Slice Tool (X)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="12" height="12" opacity="0.45"/><line x1="2.5" y1="15.5" x2="17.5" y2="4.5" stroke="#f59e0b" stroke-width="2"/></svg>
+          <span class="rail-key">X</span>
+        </button>
+        <button type="button" class="rail-btn" data-tool="measure" title="Hammer Unit Distance & Player Scale Ruler (M)">
+          <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="7" width="15" height="6" rx="1"/><line x1="6" y1="7" x2="6" y2="10"/><line x1="10" y1="7" x2="10" y2="11"/><line x1="14" y1="7" x2="14" y2="10"/></svg>
+          <span class="rail-key">M</span>
+        </button>
+
+        <div class="rail-divider"></div>
+        <div class="rail-section-label">GIZMO</div>
+
+        <button type="button" class="rail-btn active" data-gizmo="translate" title="3D Gizmo: Translate (Move XYZ)">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3v14M3 10h14M10 3l-2 2m2-2l2 2M10 17l-2-2m2 2l2-2M3 10l2-2m-2 2l2 2M17 10l-2-2m2 2l-2 2"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-gizmo="rotate" title="3D Gizmo: Rotate (Euler Angles)">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9"/><polyline points="15.5 3.5 15.5 6.8 12.2 6.8"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-gizmo="scale" title="3D Gizmo: Scale / Resize Extents">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="9.5" width="7" height="7" stroke-dasharray="2 1.5"/><rect x="3.5" y="3.5" width="13" height="13"/><path d="M11 9l4.5-4.5"/></svg>
+        </button>
+      </aside>
+
+      <!-- CENTER VIEWPORT WORKSPACE (2x2 QUAD OR SINGLE MAXIMIZED) -->
+      <main class="center-stage">
+        <div id="viewport-grid" class="viewport-grid layout-quad">
+          <!-- 3D Perspective Pane -->
+          <section id="pane-3d" class="viewport-pane pane-3d">
+            <header class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-dot dot-amber"></span>
+                <span class="pane-badge">3D Perspective [WASD + RMB]</span>
+              </div>
+              <div class="pane-controls">
+                <button type="button" class="pane-btn" data-cam="iso" title="Isometric 3D View">Iso</button>
+                <button type="button" class="pane-btn" data-cam="top" title="Top-Down 3D Bird's Eye">Top</button>
+                <button type="button" class="pane-btn" data-cam="reset" title="Reset 3D Camera">Reset</button>
+              </div>
+            </header>
+            <div class="pane-body">
+              <div id="viewport-3d" class="viewport-surface"></div>
+            </div>
+          </section>
+
+          <!-- Top 2D CAD Pane (X / Y) -->
+          <section id="pane-top" class="viewport-pane pane-2d">
+            <header class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-dot dot-cyan"></span>
+                <span class="pane-badge">Top (X / Y)</span>
+              </div>
+              <span class="pane-axis-hint">+X East &middot; +Y North</span>
+            </header>
+            <div class="pane-body">
+              <canvas id="viewport-top"></canvas>
+            </div>
+          </section>
+
+          <!-- Front 2D CAD Pane (X / Z) -->
+          <section id="pane-front" class="viewport-pane pane-2d">
+            <header class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-dot dot-green"></span>
+                <span class="pane-badge">Front (X / Z)</span>
+              </div>
+              <span class="pane-axis-hint">+X East &middot; +Z Up</span>
+            </header>
+            <div class="pane-body">
+              <canvas id="viewport-front"></canvas>
+            </div>
+          </section>
+
+          <!-- Side 2D CAD Pane (Y / Z) -->
+          <section id="pane-side" class="viewport-pane pane-2d">
+            <header class="pane-header">
+              <div class="pane-title-group">
+                <span class="pane-dot dot-red"></span>
+                <span class="pane-badge">Side (Y / Z)</span>
+              </div>
+              <span class="pane-axis-hint">+Y North &middot; +Z Up</span>
+            </header>
+            <div class="pane-body">
+              <canvas id="viewport-side"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <!-- BOTTOM COLLAPSIBLE VALIDATION DRAWER -->
+        <section id="validation-drawer" class="validation-drawer hidden" aria-label="CS2 Map Validation Report">
+          <header class="drawer-header">
+            <div class="drawer-title">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#38bdf8" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M5.5 8.2l1.8 1.8 3.5-3.8"/></svg>
+              <span>CS2 MAP VALIDATION &amp; LINTER</span>
+            </div>
+            <button type="button" id="btn-close-drawer" class="drawer-close-btn" title="Close Validation Drawer">&times;</button>
+          </header>
+          <div id="validation-list" class="validation-list"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT INSPECTOR & CATALOG SIDEBAR -->
+      <aside class="right-sidebar" aria-label="Object Inspector and Asset Browser">
+        <nav class="sidebar-tabs" role="tablist">
+          <button type="button" class="sidebar-tab active" data-tab="inspector" role="tab">Inspector</button>
+          <button type="button" class="sidebar-tab" data-tab="entities" role="tab">Entities</button>
+          <button type="button" class="sidebar-tab" data-tab="materials" role="tab">Materials</button>
+          <button type="button" class="sidebar-tab" data-tab="world" role="tab">World</button>
+          <button type="button" class="sidebar-tab" data-tab="outliner" role="tab">Outliner</button>
+        </nav>
+
+        <div class="sidebar-panels">
+          <div id="panel-inspector" class="sidebar-panel"></div>
+          <div id="panel-entities" class="sidebar-panel hidden"></div>
+          <div id="panel-materials" class="sidebar-panel hidden"></div>
+          <div id="panel-world" class="sidebar-panel hidden"></div>
+          <div id="panel-outliner" class="sidebar-panel hidden"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- TELEMETRY STATUS FOOTER -->
+    <footer class="status-bar" role="contentinfo">
+      <div class="status-segment status-accent">
+        <span class="status-dot"></span>
+        <span id="status-tool">Tool: Select</span>
+      </div>
+      <div class="status-segment status-mono">
+        <span id="status-coords">XYZ: 0, 0, 0 hu</span>
+      </div>
+      <div class="status-segment">
+        <span id="status-selection">No selection</span>
+      </div>
+      <div class="status-segment status-mono">
+        <span id="status-counts">0 Brushes | 0 Entities</span>
+      </div>
+      <div class="status-spacer"></div>
+      <div class="status-segment status-right">
+        <span id="status-cs2">CS2 SDK: Checking...</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- REUSABLE MODAL OVERLAY -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <header class="modal-header">
+        <h2 id="modal-title" class="modal-title">CS2 Map Studio</h2>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Close modal">&times;</button>
+      </header>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- STUDIO RUNTIME SCRIPTS (STRICT LOAD ORDER) -->
+  <script src="/static/js/materials.js"></script>
+  <script src="/static/js/tools.js"></script>
+  <script src="/static/js/viewport3d.js"></script>
+  <script src="/static/js/viewport2d.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
